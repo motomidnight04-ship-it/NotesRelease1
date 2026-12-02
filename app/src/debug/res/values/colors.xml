@@ -1,0 +1,4 @@
+<resources>
+    <!-- debug-та белгіше түсі басқа (қызыл) -->
+    <color name="ic_launcher_background">#E53935</color>
+</resources>

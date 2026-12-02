@@ -1,0 +1,4 @@
+<resources>
+    <!-- staging-те белгіше түсі басқа (сары) -->
+    <color name="ic_launcher_background">#FB8C00</color>
+</resources>

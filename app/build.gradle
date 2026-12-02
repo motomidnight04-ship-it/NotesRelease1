@@ -1,0 +1,91 @@
+plugins {
+    id 'com.android.application'
+}
+
+// ---------- 2-тапсырма: НҰСҚАЛАУ (SemVer) ----------
+// versionName = MAJOR.MINOR.PATCH, versionCode = MAJOR*10000 + MINOR*100 + PATCH
+def verMajor = 1
+def verMinor = 0
+def verPatch = 0
+
+// ---------- 5-тапсырма: қол қою кілті (құпия файлдан оқылады) ----------
+def keystoreFile = rootProject.file("keystore.properties")
+def keystoreProps = new Properties()
+if (keystoreFile.exists()) {
+    keystoreProps.load(new FileInputStream(keystoreFile))
+}
+
+android {
+    namespace 'kz.lab.notesrelease'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId "kz.lab.notesrelease"
+        minSdk 26
+        targetSdk 34
+        versionCode verMajor * 10000 + verMinor * 100 + verPatch
+        versionName "${verMajor}.${verMinor}.${verPatch}"
+    }
+
+    signingConfigs {
+        release {
+            if (keystoreFile.exists()) {
+                storeFile file(keystoreProps['storeFile'])
+                storePassword keystoreProps['storePassword']
+                keyAlias keystoreProps['keyAlias']
+                keyPassword keystoreProps['keyPassword']
+            } else if (System.getenv("KEYSTORE_PATH") != null) {
+                // CI үшін: құпиялар GitHub Secrets-тен келеді
+                storeFile file(System.getenv("KEYSTORE_PATH"))
+                storePassword System.getenv("KEYSTORE_PASSWORD")
+                keyAlias System.getenv("KEY_ALIAS")
+                keyPassword System.getenv("KEY_PASSWORD")
+            }
+        }
+    }
+
+    // ---------- 3-тапсырма: build types және flavors ----------
+    buildTypes {
+        debug {
+            applicationIdSuffix ".debug"
+            versionNameSuffix "-debug"
+            buildConfigField "String", "API_URL", '"https://dev.example.com/api"'
+        }
+        staging {
+            initWith debug
+            applicationIdSuffix ".staging"
+            versionNameSuffix "-staging"
+            buildConfigField "String", "API_URL", '"https://staging.example.com/api"'
+            matchingFallbacks = ['debug']
+        }
+        release {
+            // ---------- 4-тапсырма: R8 / ProGuard ----------
+            minifyEnabled true       // кодты кішірейту + шатастыру
+            shrinkResources true     // қолданылмайтын ресурстарды алып тастау
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            buildConfigField "String", "API_URL", '"https://api.example.com/api"'
+            if (signingConfigs.release.storeFile != null) {
+                signingConfig signingConfigs.release
+            }
+        }
+    }
+
+    buildFeatures {
+        buildConfig true
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    lint {
+        abortOnError false
+    }
+}
+
+dependencies {
+    implementation 'androidx.appcompat:appcompat:1.7.0'
+    implementation 'com.google.android.material:material:1.12.0'
+    implementation 'androidx.constraintlayout:constraintlayout:2.1.4'
+}

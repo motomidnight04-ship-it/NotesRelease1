@@ -1,0 +1,8 @@
+<resources>
+    <string name="app_name">Жазбалар</string>
+    <string name="hint_note">Жазба енгізіңіз</string>
+    <string name="add">Қосу</string>
+    <string name="empty_note">Алдымен мәтін жазыңыз</string>
+    <string name="note_deleted">Жазба жойылды</string>
+    <string name="version_label">Нұсқа: %1$s (код: %2$d)</string>
+</resources>
